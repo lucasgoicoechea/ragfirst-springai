@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: rag-first-spring-ai
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/rag_db}
+    username: ${DB_USERNAME:rag_app}
+    password: ${DB_PASSWORD:rag_password}
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY}
+      chat:
+        options:
+          model: ${OPENAI_CHAT_MODEL:gpt-4.1-mini}
+      embedding:
+        options:
+          model: ${OPENAI_EMBEDDING_MODEL:text-embedding-3-small}
+    vectorstore:
+      pgvector:
+        initialize-schema: true
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+
+server:
+  error:
+    include-message: always

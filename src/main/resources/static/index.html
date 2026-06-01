@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>RAG First · Spring AI</title>
+	<style>
+		:root { color-scheme: dark; font-family: Inter, system-ui, sans-serif; }
+		body { margin: 0; background: #08111f; color: #e8eef7; }
+		main { max-width: 980px; margin: auto; padding: 48px 20px; }
+		h1 { margin-bottom: 8px; font-size: clamp(2rem, 5vw, 4rem); }
+		p { color: #a9b7ca; line-height: 1.6; }
+		.grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+		.card { background: #101d30; border: 1px solid #243550; border-radius: 16px; padding: 20px; }
+		label { display: block; margin-top: 12px; color: #cbd7e7; font-weight: 700; }
+		input, textarea, button { width: 100%; box-sizing: border-box; border-radius: 10px; padding: 12px; margin-top: 8px; }
+		input, textarea { border: 1px solid #344a69; background: #08111f; color: #eef5ff; }
+		textarea { min-height: 150px; resize: vertical; }
+		button { border: 0; background: #43d9ad; color: #06241c; cursor: pointer; font-weight: 800; }
+		pre { white-space: pre-wrap; color: #b7f4df; }
+		.badge { color: #43d9ad; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+	</style>
+</head>
+<body>
+<main>
+	<span class="badge">Spring AI · PGvector · OpenAI</span>
+	<h1>RAG First</h1>
+	<p>A minimal Retrieval-Augmented Generation laboratory: index your own knowledge and ask grounded questions.</p>
+	<div class="grid">
+		<section class="card">
+			<h2>1. Index knowledge</h2>
+			<form id="document-form">
+				<label for="source">Source</label>
+				<input id="source" placeholder="handbook.md" required>
+				<label for="content">Content</label>
+				<textarea id="content" placeholder="Paste the knowledge you want to retrieve..." required></textarea>
+				<button type="submit">Index document</button>
+			</form>
+			<pre id="document-result"></pre>
+		</section>
+		<section class="card">
+			<h2>2. Ask with context</h2>
+			<form id="chat-form">
+				<label for="question">Question</label>
+				<textarea id="question" placeholder="What does the indexed document say about...?" required></textarea>
+				<button type="submit">Ask RAG</button>
+			</form>
+			<pre id="chat-result"></pre>
+		</section>
+	</div>
+</main>
+<script>
+	const post = async (path, body) => {
+		const response = await fetch(path, {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(body)
+		});
+		const json = await response.json();
+		if (!response.ok) throw new Error(JSON.stringify(json, null, 2));
+		return json;
+	};
+
+	document.querySelector("#document-form").addEventListener("submit", async event => {
+		event.preventDefault();
+		const result = document.querySelector("#document-result");
+		result.textContent = "Indexing...";
+		try {
+			result.textContent = JSON.stringify(await post("/api/documents", {
+				source: document.querySelector("#source").value,
+				content: document.querySelector("#content").value
+			}), null, 2);
+		} catch (error) {
+			result.textContent = error.message;
+		}
+	});
+
+	document.querySelector("#chat-form").addEventListener("submit", async event => {
+		event.preventDefault();
+		const result = document.querySelector("#chat-result");
+		result.textContent = "Thinking...";
+		try {
+			result.textContent = JSON.stringify(await post("/api/chat", {
+				question: document.querySelector("#question").value
+			}), null, 2);
+		} catch (error) {
+			result.textContent = error.message;
+		}
+	});
+</script>
+</body>
+</html>
