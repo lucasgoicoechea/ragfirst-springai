@@ -2,13 +2,41 @@
 
 [English](#english) · [Español](#español)
 
-A small, understandable Retrieval-Augmented Generation laboratory built with Spring AI, OpenAI and PGvector.
+[![Java](https://img.shields.io/badge/Java-17-ED8B00?logo=openjdk&logoColor=white)](https://openjdk.org/)
+[![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5.14-6DB33F?logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
+[![Spring AI](https://img.shields.io/badge/Spring_AI-1.1.7-6DB33F)](https://spring.io/projects/spring-ai)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-PGvector-4169E1?logo=postgresql&logoColor=white)](https://github.com/pgvector/pgvector)
+[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-This repository is inspired by the educational video [Build Your First RAG App with Spring AI - Complete Tutorial](https://www.youtube.com/watch?v=IzrUW6J6-DU) by CodeSpy. It is an independent implementation with its own structure, documentation, API contracts and browser interface.
+A portfolio-ready Retrieval-Augmented Generation application built with **Spring AI**, **OpenAI** and **PGvector**. It exposes a validated REST API and a lightweight browser interface to index private knowledge, retrieve semantically relevant context and generate grounded answers with source excerpts.
+
+> **Why this repository exists:** to demonstrate the fundamentals behind a RAG pipeline with a small codebase that can be reviewed, executed and extended without hiding the architecture behind unnecessary complexity.
 
 ---
 
 ## English
+
+### At a glance
+
+| Area | Implementation |
+|---|---|
+| AI orchestration | Spring AI `ChatClient` and `QuestionAnswerAdvisor` |
+| Retrieval | Semantic similarity search with PGvector and cosine distance |
+| Model provider | OpenAI chat completions and embeddings |
+| Backend | Java 17, Spring Boot, Bean Validation and REST |
+| Local environment | Docker Compose with PostgreSQL and the PGvector extension |
+| Verification | MVC contract tests with mocked AI boundaries |
+| User experience | Dependency-free browser interface for ingestion and questions |
+
+### Key features
+
+- Index domain-specific text with source metadata.
+- Generate embeddings and persist them in PostgreSQL with PGvector.
+- Retrieve the four most relevant documents for each question.
+- Enrich model prompts with retrieved context through Spring AI.
+- Return both the generated answer and auditable source excerpts.
+- Validate API payloads and expose structured validation errors.
+- Run the complete local infrastructure with Docker Compose.
 
 ### What this project solves
 
@@ -21,6 +49,21 @@ Large language models can answer fluently while still lacking your private or do
 5. The API returns the grounded answer and the retrieved references.
 
 This project intentionally stays small enough to study. It is a learning foundation, not a production-ready knowledge platform.
+
+### How the pipeline works
+
+```mermaid
+flowchart LR
+    A[Domain text] --> B[OpenAI embedding model]
+    B --> C[(PGvector)]
+    D[User question] --> E[Similarity search]
+    C --> E
+    E --> F[Relevant context]
+    D --> G[Spring AI QuestionAnswerAdvisor]
+    F --> G
+    G --> H[OpenAI chat model]
+    H --> I[Grounded answer and references]
+```
 
 ### Quick start
 
@@ -130,7 +173,7 @@ Response shape:
 }
 ```
 
-### Architecture
+### Code architecture
 
 ```text
 Browser or API client
@@ -153,6 +196,16 @@ ChatClient  VectorStore
 | `QuestionAnswerAdvisor` | Adds relevant PGvector context to the chat prompt |
 | `PgVectorStore` | Persists embeddings and performs similarity search |
 | `index.html` | Provides a dependency-free browser interface |
+
+### Engineering decisions
+
+| Decision | Why |
+|---|---|
+| Return source excerpts with every answer | A RAG answer should be auditable instead of behaving like an opaque chat response |
+| Keep ingestion and question answering behind REST contracts | The backend remains usable from the included UI or any external client |
+| Use explicit schema initialization locally | New contributors can run the project without manual database setup |
+| Mock AI boundaries in controller tests | HTTP contracts remain deterministic and do not consume API credits |
+| Document production gaps explicitly | A portfolio project should communicate tradeoffs honestly, not pretend a learning scope is production-ready |
 
 ### Configuration
 
@@ -183,6 +236,13 @@ Linux or macOS:
 
 The controller tests verify the health endpoint, validation errors, document ingestion and grounded-answer response contract without making real OpenAI requests.
 
+Verified locally:
+
+```text
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+```
+
 ### Important limitations
 
 - One request stores one document. Real systems usually split long files into chunks before indexing.
@@ -203,6 +263,28 @@ The controller tests verify the health endpoint, validation errors, document ing
 
 ## Español
 
+### Resumen ejecutivo
+
+| Área | Implementación |
+|---|---|
+| Orquestación de IA | Spring AI `ChatClient` y `QuestionAnswerAdvisor` |
+| Recuperación | Búsqueda semántica con PGvector y distancia coseno |
+| Proveedor de modelos | Chat completions y embeddings de OpenAI |
+| Backend | Java 17, Spring Boot, Bean Validation y REST |
+| Entorno local | Docker Compose con PostgreSQL y la extensión PGvector |
+| Verificación | Tests de contrato MVC con límites de IA simulados |
+| Experiencia de uso | Interfaz web sin dependencias para ingesta y consultas |
+
+### Funcionalidades principales
+
+- Indexación de texto específico del dominio con metadata de origen.
+- Generación de embeddings y persistencia en PostgreSQL con PGvector.
+- Recuperación de los cuatro documentos más relevantes para cada consulta.
+- Enriquecimiento del prompt mediante Spring AI y el contexto recuperado.
+- Respuestas acompañadas por fragmentos de origen auditables.
+- Validación de payloads y errores estructurados.
+- Infraestructura local ejecutable con Docker Compose.
+
 ### Qué problema resuelve este proyecto
 
 Los modelos de lenguaje pueden responder con fluidez y, aun así, desconocer tu información privada o específica del dominio. RAG reduce ese problema:
@@ -214,6 +296,21 @@ Los modelos de lenguaje pueden responder con fluidez y, aun así, desconocer tu 
 5. La API devuelve la respuesta fundamentada y las referencias recuperadas.
 
 El proyecto se mantiene intencionalmente pequeño para que puedas estudiarlo. Es una base de aprendizaje, no una plataforma documental lista para producción.
+
+### Cómo funciona el pipeline
+
+```mermaid
+flowchart LR
+    A[Texto del dominio] --> B[Modelo de embeddings de OpenAI]
+    B --> C[(PGvector)]
+    D[Pregunta del usuario] --> E[Búsqueda por similitud]
+    C --> E
+    E --> F[Contexto relevante]
+    D --> G[Spring AI QuestionAnswerAdvisor]
+    F --> G
+    G --> H[Modelo de chat de OpenAI]
+    H --> I[Respuesta fundamentada y referencias]
+```
 
 ### Inicio rápido
 
@@ -325,6 +422,16 @@ Navegador o cliente API
 | `PgVectorStore` | Persiste embeddings y ejecuta búsquedas por similitud |
 | `index.html` | Provee una interfaz web sin dependencias adicionales |
 
+### Decisiones de ingeniería
+
+| Decisión | Motivo |
+|---|---|
+| Devolver fragmentos de origen con cada respuesta | Una respuesta RAG debe ser auditable y no comportarse como una caja negra |
+| Separar ingesta y consultas mediante contratos REST | El backend funciona con la interfaz incluida o con cualquier cliente externo |
+| Inicializar explícitamente el esquema en desarrollo | Un nuevo colaborador puede ejecutar el proyecto sin configurar manualmente la base |
+| Simular los límites de IA en los tests de controlador | Los contratos HTTP son determinísticos y no consumen créditos |
+| Documentar las brechas de producción | Un proyecto de portfolio debe explicar sus tradeoffs con honestidad |
+
 ### Limitaciones importantes
 
 - Cada request almacena un documento. Un sistema real suele dividir archivos extensos en fragmentos antes de indexarlos.
@@ -348,6 +455,10 @@ Navegador o cliente API
 - [Spring AI: Retrieval-Augmented Generation](https://docs.spring.io/spring-ai/reference/api/retrieval-augmented-generation.html)
 - [Spring AI: PGvector](https://docs.spring.io/spring-ai/reference/api/vectordbs/pgvector.html)
 - [Spring AI: Getting Started](https://docs.spring.io/spring-ai/reference/getting-started.html)
+
+## Acknowledgements
+
+This independent implementation was initially inspired by the educational video [Build Your First RAG App with Spring AI - Complete Tutorial](https://www.youtube.com/watch?v=IzrUW6J6-DU) by CodeSpy. The repository has its own architecture, API contracts, documentation and browser interface.
 
 ## License
 
