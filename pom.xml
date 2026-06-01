@@ -12,7 +12,7 @@
 	<artifactId>rag-first-spring-ai</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>rag-first-spring-ai</name>
-	<description>Production-ready RAG starter with Spring AI</description>
+	<description>Reviewable RAG learning project with Spring AI, OpenAI and PGvector</description>
 	<url/>
 	<licenses>
 		<license/>

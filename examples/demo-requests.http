@@ -1,0 +1,19 @@
+### Check application health
+GET http://localhost:8080/api/health
+
+### Index a small knowledge document
+POST http://localhost:8080/api/documents
+Content-Type: application/json
+
+{
+  "source": "engineering-handbook.md",
+  "content": "Pull requests should be small, focused and independently reviewable. Tests and documentation belong in the same work unit as the behavior they describe."
+}
+
+### Ask a grounded question
+POST http://localhost:8080/api/chat
+Content-Type: application/json
+
+{
+  "question": "How should pull requests be prepared?"
+}

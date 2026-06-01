@@ -26,6 +26,7 @@ A portfolio-ready Retrieval-Augmented Generation application built with **Spring
 | Backend | Java 17, Spring Boot, Bean Validation and REST |
 | Local environment | Docker Compose with PostgreSQL and the PGvector extension |
 | Verification | MVC contract tests with mocked AI boundaries |
+| Automation | GitHub Actions verification and monthly Dependabot updates |
 | User experience | Dependency-free browser interface for ingestion and questions |
 
 ### Key features
@@ -37,6 +38,7 @@ A portfolio-ready Retrieval-Augmented Generation application built with **Spring
 - Return both the generated answer and auditable source excerpts.
 - Validate API payloads and expose structured validation errors.
 - Run the complete local infrastructure with Docker Compose.
+- Verify every push and pull request through GitHub Actions.
 
 ### What this project solves
 
@@ -115,6 +117,8 @@ Linux or macOS:
 #### 4. Open the browser interface
 
 Visit [http://localhost:8080](http://localhost:8080), index a document and ask a question about it.
+
+> Prefer an API client? Open [`examples/demo-requests.http`](examples/demo-requests.http) in IntelliJ IDEA or VS Code with a compatible HTTP client extension and execute the complete flow step by step.
 
 ### Use the REST API
 
@@ -234,14 +238,16 @@ Linux or macOS:
 ./mvnw test
 ```
 
-The controller tests verify the health endpoint, validation errors, document ingestion and grounded-answer response contract without making real OpenAI requests.
+The controller tests verify the health endpoint, browser interface, validation errors, document ingestion and grounded-answer response contract without making real OpenAI requests.
 
 Verified locally:
 
 ```text
-Tests run: 4, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
 BUILD SUCCESS
 ```
+
+GitHub Actions runs the same Maven verification and validates the Docker Compose file on every push and pull request to `main`.
 
 ### Important limitations
 
@@ -273,6 +279,7 @@ BUILD SUCCESS
 | Backend | Java 17, Spring Boot, Bean Validation y REST |
 | Entorno local | Docker Compose con PostgreSQL y la extensión PGvector |
 | Verificación | Tests de contrato MVC con límites de IA simulados |
+| Automatización | Verificación con GitHub Actions y actualizaciones mensuales de Dependabot |
 | Experiencia de uso | Interfaz web sin dependencias para ingesta y consultas |
 
 ### Funcionalidades principales
@@ -284,6 +291,7 @@ BUILD SUCCESS
 - Respuestas acompañadas por fragmentos de origen auditables.
 - Validación de payloads y errores estructurados.
 - Infraestructura local ejecutable con Docker Compose.
+- Verificación automática de pushes y pull requests mediante GitHub Actions.
 
 ### Qué problema resuelve este proyecto
 
@@ -362,6 +370,8 @@ Linux o macOS:
 #### 4. Abrí la interfaz web
 
 Visitá [http://localhost:8080](http://localhost:8080), indexá un documento y hacé una pregunta sobre su contenido.
+
+> ¿Preferís usar un cliente API? Abrí [`examples/demo-requests.http`](examples/demo-requests.http) desde IntelliJ IDEA o VS Code con una extensión HTTP compatible y ejecutá el flujo completo paso a paso.
 
 ### Usá la API REST
 

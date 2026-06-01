@@ -19,6 +19,10 @@
 		button { border: 0; background: #43d9ad; color: #06241c; cursor: pointer; font-weight: 800; }
 		pre { white-space: pre-wrap; color: #b7f4df; }
 		.badge { color: #43d9ad; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+		.status { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; color: #a9b7ca; }
+		.status::before { width: 10px; height: 10px; border-radius: 50%; background: #f6c453; content: ""; }
+		.status[data-state="ready"]::before { background: #43d9ad; }
+		.status[data-state="error"]::before { background: #ff6b6b; }
 	</style>
 </head>
 <body>
@@ -26,6 +30,7 @@
 	<span class="badge">Spring AI · PGvector · OpenAI</span>
 	<h1>RAG First</h1>
 	<p>A minimal Retrieval-Augmented Generation laboratory: index your own knowledge and ask grounded questions.</p>
+	<p class="status" id="api-status" data-state="loading" aria-live="polite">Checking API availability...</p>
 	<div class="grid">
 		<section class="card">
 			<h2>1. Index knowledge</h2>
@@ -60,6 +65,19 @@
 		if (!response.ok) throw new Error(JSON.stringify(json, null, 2));
 		return json;
 	};
+
+	fetch("/api/health")
+		.then(response => {
+			if (!response.ok) throw new Error("API unavailable");
+			const status = document.querySelector("#api-status");
+			status.dataset.state = "ready";
+			status.textContent = "API ready";
+		})
+		.catch(() => {
+			const status = document.querySelector("#api-status");
+			status.dataset.state = "error";
+			status.textContent = "API unavailable";
+		});
 
 	document.querySelector("#document-form").addEventListener("submit", async event => {
 		event.preventDefault();
